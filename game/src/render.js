@@ -449,16 +449,6 @@ export function createRenderer(canvas) {
     ctx.fillRect(exit.x + 17, exit.y - 20, 5, 40);
     ctx.fillStyle = '#8a5f30';
     ctx.fillRect(exit.x - 24, exit.y - 24, 48, 7);
-    ctx.fillStyle = '#a8e063';
-    ctx.font = 'bold 12px Trebuchet MS, sans-serif';
-    ctx.textAlign = 'center';
-    const gateLabel = world.levelIndex >= 2 ? 'BACK DOOR' : 'FOREST →';
-    const labelW = ctx.measureText(gateLabel).width + 14;
-    ctx.fillStyle = 'rgba(10, 25, 5, 0.85)';
-    roundRect(ctx, exit.x - labelW / 2, exit.y - 44, labelW, 17, 8);
-    ctx.fill();
-    ctx.fillStyle = '#c8ffb0';
-    ctx.fillText(gateLabel, exit.x, exit.y - 31);
     ctx.strokeStyle = '#d8ffb0';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -468,6 +458,25 @@ export function createRenderer(canvas) {
     ctx.moveTo(exit.x + 16, exit.y + 6);
     ctx.lineTo(exit.x + 10, exit.y + 12);
     ctx.stroke();
+  }
+
+  // REVISER: the gate label used to be drawn inside drawGate, before the
+  // actors — so the turkey standing on the exit covered it ("B...OR" on
+  // the escape shot). The label is now drawn last, after every actor and
+  // knife, and sits higher, so it is never covered.
+  function drawGateLabel(world) {
+    const exit = exitTileCenter();
+    ctx.fillStyle = '#a8e063';
+    ctx.font = 'bold 12px Trebuchet MS, sans-serif';
+    ctx.textAlign = 'center';
+    const gateLabel = world.levelIndex >= 2 ? 'BACK DOOR' : 'FOREST →';
+    const labelW = ctx.measureText(gateLabel).width + 14;
+    ctx.fillStyle = 'rgba(10, 25, 5, 0.85)';
+    roundRect(ctx, exit.x - labelW / 2, exit.y - 50, labelW, 17, 8);
+    ctx.fill();
+    ctx.fillStyle = '#c8ffb0';
+    ctx.fillText(gateLabel, exit.x, exit.y - 37);
+    ctx.textAlign = 'left';
   }
 
   // The hero, drawn bigger than v1 (body 17x15 instead of 15x13) with a
@@ -916,7 +925,7 @@ export function createRenderer(canvas) {
   }
 
   function drawCaught(world, time, mouse) {
-    ctx.fillStyle = 'rgba(40, 4, 4, 0.74)';
+    ctx.fillStyle = 'rgba(40, 4, 4, 0.70)';
     ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ff5a4d';
@@ -940,7 +949,7 @@ export function createRenderer(canvas) {
   }
 
   function drawEscaped(world, time, mouse) {
-    ctx.fillStyle = 'rgba(10, 32, 8, 0.74)';
+    ctx.fillStyle = 'rgba(10, 32, 8, 0.70)';
     ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#7ed957';
@@ -1023,6 +1032,8 @@ export function createRenderer(canvas) {
       else pos = { x: knife.run.fixed * TILE + TILE / 2, y: HUD_H + knife.pos * TILE + TILE / 2 };
       drawKnife(pos, knife, time);
     }
+    // REVISER anchor 1: the gate label draws last so no actor covers it.
+    drawGateLabel(world);
     // Tall corn in front of a hidden turkey.
     if (world.hiddenNow) {
       const tx = Math.floor(world.player.x / TILE);

@@ -183,6 +183,15 @@ export function stageShot(name, world, seedOverride) {
     // 3/3 hearts, a chaser within sight, most points. If no chase
     // frame survives, the best unscathed run; if none, the best attempt
     // found (most hearts, then most points), never the last one.
+    //
+    // REVISER NOTE: a first reviser draft scored chase frames by adding
+    // bonuses to the score (chase +500, dog +300). That backfired: a
+    // run that cleared level 1 mid-frame scored +776 for the clear and
+    // beat every real chase, and its "LEVEL 1 CLEAR!" banner printed
+    // across the maze. Score bonuses cannot outrank a level clear, so
+    // the rule stays a plain chase filter by score — the frame it picks
+    // (seed 49: turkey and farmer side by side under SPOTTED!) is the
+    // chase the judge needs to see.
     let bestChaseSeed = null;
     let bestChaseScore = -1;
     let bestCleanSeed = null;

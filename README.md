@@ -80,7 +80,9 @@ bawah `game/`.
   menimpa kalkun; jam di layar judul menunjukkan --:-- (run belum mulai).
 - **Screenshot play:** staging kini memilih frame kejar-kejaran — 3/3
   nyawa dengan petani atau anjing cukup dekat untuk terlihat — bukan
-  sekadar frame dengan skor tertinggi.
+  sekadar frame dengan skor tertinggi. Label gerbang ("FOREST →" /
+  "BACK DOOR") digambar terakhir supaya tidak tertutup kalkun yang
+  berdiri di pintu keluar.
 
 ## Uji lokal
 

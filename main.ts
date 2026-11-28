@@ -56,6 +56,28 @@ function imageKind(path) {
   return null;
 }
 
+// REVISER anchor 3: read the real pixel dimensions out of the image
+// header (JPEG SOF marker, PNG IHDR) and enforce the gate's bounds, so
+// a blank or wrong-size frame fails here instead of on the server.
+function imageSize(path, kind) {
+  const bytes = readFileSync(path);
+  if (kind === 'PNG') {
+    if (bytes.length < 24) return null;
+    return { w: bytes.readUInt32BE(16), h: bytes.readUInt32BE(20) };
+  }
+  let offset = 2;
+  while (offset + 9 < bytes.length) {
+    if (bytes[offset] !== 0xff) return null;
+    const marker = bytes[offset + 1];
+    const length = bytes.readUInt16BE(offset + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { w: bytes.readUInt16BE(offset + 7), h: bytes.readUInt16BE(offset + 5) };
+    }
+    offset += 2 + length;
+  }
+  return null;
+}
+
 function listFiles(dir) {
   return readdirSync(dir).filter((name) => !name.startsWith('.')).sort();
 }
@@ -78,6 +100,14 @@ function validateScreenshots(dir) {
     }
     const kind = imageKind(path);
     if (!kind) fail(`screenshots/${name} is not a JPEG or PNG image`);
+    const size = imageSize(path, kind);
+    if (!size) fail(`screenshots/${name}: could not read its pixel dimensions`);
+    const longSide = Math.max(size.w, size.h);
+    const shortSide = Math.min(size.w, size.h);
+    if (longSide > 1280 || shortSide < 480) {
+      fail(`screenshots/${name} is ${size.w}x${size.h}, outside the gate's bounds (long side at most 1280, short side at least 480)`);
+    }
+    if (stats.size < 20000) fail(`screenshots/${name} is only ${stats.size} bytes, suspiciously small for a real render`);
     // Two identical frames would show the judge the same scene twice.
     const bytes = readFileSync(path);
     const digest = bytes.toString('base64').length + ':' + bytes.length;
@@ -85,7 +115,7 @@ function validateScreenshots(dir) {
     if (seen.has(key)) fail(`screenshots/${name} duplicates ${seen.get(key)}`);
     seen.set(key, name);
     void digest;
-    report.push(`${name} (${kind}, ${stats.size} bytes)`);
+    report.push(`${name} (${kind}, ${size.w}x${size.h}, ${stats.size} bytes)`);
   }
   return report;
 }
@@ -136,7 +166,13 @@ function main() {
   mkdirSync(out, { recursive: true });
   cpSync(gameDir, join(out, 'game'), { recursive: true });
   cpSync(shotsDir, join(out, 'screenshots'), { recursive: true });
-  const dossier = buildDossier(out);
+  const dossier = buildDossier(out, {
+    text_max_bytes: 163840,
+    screenshots: { max: MAX_SCREENSHOTS, max_bytes: MAX_SCREENSHOT_BYTES },
+    game_max_files: MAX_GAME_FILES,
+    game_max_bytes: MAX_GAME_BYTES,
+    game_path_max_bytes: MAX_GAME_PATH_BYTES,
+  });
   writeFileSync(join(out, 'dossier.json'), dossier);
   console.log('turkey-run hand-in: OK');
   console.log(`  game/: ${gameReport.files} files, ${gameReport.bytes} bytes; scripts: ${gameReport.scripts.join(', ')}`);
