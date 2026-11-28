@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Turkey Run — Midnight Corn Maze</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0d0a18;
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+  }
+  #wrap {
+    position: relative;
+    width: 912px;
+    height: 696px;
+  }
+  canvas {
+    display: block;
+    width: 912px;
+    height: 696px;
+    background: #141021;
+    border-radius: 10px;
+    box-shadow: 0 0 60px rgba(255, 150, 40, 0.18), 0 0 0 3px #3a2a1c;
+    cursor: pointer;
+  }
+  #hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -26px;
+    text-align: center;
+    color: #8a7a5f;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="912" height="696"></canvas>
+  <div id="hint">WASD / ARROWS move &nbsp;·&nbsp; SHIFT dash &nbsp;·&nbsp; ENTER start &nbsp;·&nbsp; R restart &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M mute</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
